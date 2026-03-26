@@ -1,0 +1,48 @@
+---
+title: "Configuration"
+description: "Connect Asaria Perfumería to your MySQL database."
+---
+
+All configuration lives in a single file: `includes/config.php`. You must edit this file before uploading the project to your server.
+
+## Database constants
+
+The following three constants are required. Update them to match the database credentials you created during installation.
+
+```php includes/config.php
+<?php
+// ============================================================
+// CONFIGURACIÓN — editar antes de subir al hosting
+// ============================================================
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'your_database_name');  // <-- change this
+define('DB_USER', 'your_mysql_user');     // <-- change this
+define('DB_PASS', 'your_mysql_password'); // <-- change this
+define('APP_NAME', 'Perfumes');
+```
+
+| Constant   | Required | Description                                              |
+| ---------- | -------- | -------------------------------------------------------- |
+| `DB_NAME`  | Yes      | The name of the MySQL database you created in cPanel.    |
+| `DB_USER`  | Yes      | The MySQL username assigned to that database.            |
+| `DB_PASS`  | Yes      | The password for the MySQL user.                         |
+| `DB_HOST`  | No       | Database host. Defaults to `localhost`, which is correct for virtually all shared hosting environments. Only change this if your host specifies a different value. |
+| `APP_NAME` | No       | Display name shown in the browser tab and login screen. Change this to match your store's branding. |
+
+<Warning>
+  Never commit `includes/config.php` with real credentials to a public version control repository (e.g., GitHub). Add the file to `.gitignore` or use environment variables if your hosting supports them.
+</Warning>
+
+<Tip>
+  Use cPanel's **MySQL Databases** tool to generate users with strong, random passwords. Avoid reusing passwords from other services. The password you set here is the one you assign when creating the MySQL user in cPanel.
+</Tip>
+
+## Verify the connection
+
+After updating `includes/config.php` and uploading the project, open the app in your browser:
+
+```
+https://yourdomain.com/perfumes/
+```
+
+If the login screen loads without errors, the database connection is working correctly. If you see a connection error, double-check that the values in `config.php` exactly match the database name, username, and password you configured in cPanel.

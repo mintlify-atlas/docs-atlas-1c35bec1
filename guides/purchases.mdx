@@ -1,0 +1,65 @@
+---
+title: "Tracking Purchases"
+description: "Record bulk purchases and restock inventory."
+---
+
+The **Compras** tab keeps a full history of all stock additions, whether they came from a quick single-product restock or a large bulk purchase. Every entry is dated and traceable.
+
+## The purchases tab
+
+Opening **Compras** shows:
+
+- **Nueva Compra** form — for recording a new bulk purchase.
+- **Historial de compras** — a list of past purchase dates, number of purchases per day, and total amount invested. Tap any row to see the full detail for that day.
+
+## Two ways to add stock
+
+### Individual restock (Admin → Products)
+
+When you add stock to a single product via **Admin → Products → + Inventario**, the app automatically creates a purchase record. You don't need to do anything extra — the record appears in **Compras** with the date, quantity, and optional price you entered.
+
+Use this method for quick, one-off restocks.
+
+### Manual bulk purchase (Compras tab)
+
+Use this when you've bought multiple products in a single supplier order and want to record them together with a combined total.
+
+<Steps>
+  <Step title="Set the purchase date">
+    In the **Nueva Compra** card, set the **Fecha** field to the date of the purchase. It defaults to today.
+  </Step>
+  <Step title="Select a product type">
+    Tap a type chip to filter the product grid. All active products of that type are shown with their current stock.
+  </Step>
+  <Step title="Add products to the list">
+    Tap a product card to add it to the purchase list. Each entry shows the product name and its current stock.
+  </Step>
+  <Step title="Set quantities and optional unit prices">
+    For each product in the list, enter the **Cantidad** (units purchased). Optionally enter a **Precio compra** per unit — if you fill in unit prices, the total is calculated automatically.
+  </Step>
+  <Step title="Enter the total invested">
+    In the **Total invertido ($)** field, confirm or override the total amount paid for the entire order. This field is required.
+  </Step>
+  <Step title="Add an optional note">
+    Enter any supplier name, invoice number, or observation in the **Nota** field.
+  </Step>
+  <Step title="Register the purchase">
+    Tap **✓ Registrar Compra**. Stock is updated immediately for every product in the list and a purchase record is created.
+  </Step>
+</Steps>
+
+## Viewing purchase history and details
+
+The **Historial de compras** list groups purchases by day. Each row shows:
+
+| Field | Description |
+|---|---|
+| Date | Day of the purchase |
+| Number of purchases | How many separate purchase records were created that day |
+| Total invested | Combined total across all purchases for that day |
+
+Tap a row to open the detail view for that day. The detail shows each purchase record with its code, the seller/admin who recorded it, the total, and a line-by-line breakdown of products, quantities, and unit prices (if entered).
+
+## How purchases link to stock
+
+Every confirmed purchase — whether individual or bulk — increases the stock of each included product immediately. The updated totals are reflected in the **Inventario** tab and in product cards on the **Venta** screen right away.

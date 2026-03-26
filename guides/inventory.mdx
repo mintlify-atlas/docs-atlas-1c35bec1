@@ -1,0 +1,57 @@
+---
+title: "Inventory Management"
+description: "Monitor stock levels and respond to low-stock alerts."
+---
+
+The **Inventario** tab gives you a real-time view of every active product and its current stock. Use it to spot shortages before they affect your sales.
+
+## The inventory screen
+
+When you open **Inventario** you see two sections:
+
+1. **Low-stock alert card** — appears automatically when one or more products have fallen at or below their minimum threshold. Each entry shows the product name, type, and current stock.
+2. **Inventory list** — all active products with name, type, base price, minimum stock, current stock, and active/inactive status badge.
+
+<Tip>
+  Check the low-stock alert card at the start of each day. Restocking early ensures you won't hit the insufficient-stock error mid-sale.
+</Tip>
+
+## Low-stock alerts
+
+A numbered badge appears on the **Inventario** nav button whenever any product's stock is at or below its `stock_minimo` value. The badge count reflects the number of products currently under-threshold.
+
+<Note>
+  The `stock_minimo` threshold is configured per product. Adjust it in **Admin → Products** to suit each product's demand and reorder lead time.
+</Note>
+
+## Filtering by product type
+
+Use the type chips at the top of the inventory list to filter by product type (e.g. *Envase Single*, *Perfume 1.1*). Tap **Todos** to return to the full list.
+
+## Adding stock to a product
+
+To restock a single product:
+
+<Steps>
+  <Step title="Go to Admin → Products">
+    Open the navigation menu and select **Admin**, then **Products**.
+  </Step>
+  <Step title="Find the product">
+    Locate the product you want to restock in the product list.
+  </Step>
+  <Step title="Tap + Inventario">
+    Tap the **+ Inventario** button next to the product.
+  </Step>
+  <Step title="Enter the quantity and optional details">
+    Enter the number of units you're adding. Optionally enter the purchase price per unit and the date of the restock.
+  </Step>
+  <Step title="Confirm">
+    Tap **Guardar**. The product's stock is updated immediately.
+  </Step>
+</Steps>
+
+<Note>
+  Every restock through **Admin → Products → + Inventario** automatically creates a purchase record in the **Compras** tab. You don't need to log it twice.
+</Note>
+
+For larger bulk purchases involving multiple products at once, use the **Compras** tab directly — see [Tracking Purchases](/guides/purchases).

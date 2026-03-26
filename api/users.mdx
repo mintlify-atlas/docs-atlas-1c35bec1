@@ -1,0 +1,195 @@
+---
+title: "Users API"
+description: "Manage user accounts and roles via the API."
+---
+
+<Note>
+  All endpoints in this group require the **admin** role. Requests from users with the `vendedor` role return `403 Forbidden`.
+</Note>
+
+## List users
+
+```
+GET ?action=usuarios
+```
+
+Returns all registered users ordered by role, then name.
+
+### Response
+
+<ResponseField name="[]" type="object[]">
+  Array of user objects.
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="id" type="number">
+      Unique user ID.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Full display name.
+    </ResponseField>
+    <ResponseField name="usuario" type="string">
+      Login username.
+    </ResponseField>
+    <ResponseField name="rol" type="string">
+      User role. One of `admin` or `vendedor`.
+    </ResponseField>
+    <ResponseField name="activo" type="number">
+      `1` if the account is active, `0` if deactivated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=usuarios" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  { "id": 1, "nombre": "Admin", "usuario": "admin", "rol": "admin", "activo": 1 },
+  { "id": 2, "nombre": "Ana García", "usuario": "ana", "rol": "vendedor", "activo": 1 }
+]
+```
+
+</ResponseExample>
+
+---
+
+## Create or update a user
+
+```
+POST ?action=usuarios_save
+```
+
+Creates a new user when `id` is omitted. Updates an existing user when `id` is provided.
+
+### Request body
+
+<ParamField body="id" type="number">
+  ID of the user to update. Omit to create a new user.
+</ParamField>
+
+<ParamField body="nombre" type="string" required>
+  Full display name.
+</ParamField>
+
+<ParamField body="usuario" type="string" required>
+  Login username. Must be unique across all users.
+</ParamField>
+
+<ParamField body="rol" type="string">
+  User role. Accepted values: `admin`, `vendedor`. Defaults to `vendedor` if omitted or invalid.
+</ParamField>
+
+<ParamField body="password" type="string">
+  Plain-text password. Required when creating a new user. Optional on update — omit to keep the existing password.
+</ParamField>
+
+### Response
+
+**Create:** returns `{"ok": true, "id": <newId>}`
+
+**Update:** returns `{"ok": true}`
+
+<ResponseField name="ok" type="boolean">
+  Always `true` on success.
+</ResponseField>
+
+<ResponseField name="id" type="number">
+  ID of the newly created user. Only present on create.
+</ResponseField>
+
+<Warning>
+  The username must be unique. If the chosen `usuario` already exists, the API returns `400` with `"Ese nombre de usuario ya existe"`.
+</Warning>
+
+<RequestExample>
+
+```bash Create user
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=usuarios_save" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"nombre": "Laura Pérez", "usuario": "laura", "rol": "vendedor", "password": "s3cret"}'
+```
+
+```bash Update user
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=usuarios_save" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"id": 3, "nombre": "Laura M. Pérez", "usuario": "laura", "rol": "admin"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Create — 200
+{ "ok": true, "id": 3 }
+```
+
+```json Update — 200
+{ "ok": true }
+```
+
+```json Error — 400
+{ "error": "Ese nombre de usuario ya existe" }
+```
+
+</ResponseExample>
+
+---
+
+## Activate or deactivate a user
+
+```
+POST ?action=usuarios_toggle
+```
+
+Toggles the `activo` flag of a user. An active user becomes inactive and vice versa.
+
+<Warning>
+  The built-in `admin` user cannot be deactivated. Attempting to toggle it returns `400`.
+</Warning>
+
+### Request body
+
+<ParamField body="id" type="number" required>
+  ID of the user to toggle.
+</ParamField>
+
+### Response
+
+<ResponseField name="ok" type="boolean">
+  Always `true` on success.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=usuarios_toggle" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"id": 3}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "ok": true }
+```
+
+```json Error — 400
+{ "error": "No se puede desactivar al admin principal" }
+```
+
+</ResponseExample>

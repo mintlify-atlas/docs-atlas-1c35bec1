@@ -1,0 +1,72 @@
+---
+title: "Daily Closings"
+description: "Close each sales day to lock transactions and receive a summary."
+---
+
+Closing a day finalizes its sales. Once closed, no further changes can be made to that day's transactions — it's your end-of-day reconciliation step.
+
+<Warning>
+  Sales become permanent once a day is closed. Cancellations are no longer possible. Make sure all corrections are done before closing.
+</Warning>
+
+## The Cierre tab
+
+The **Cierre** tab displays every day that has recorded sales but has not yet been closed — not just today. If you missed closing yesterday or several days ago, all those pending days appear here.
+
+Each row shows:
+
+- The **date** of the day.
+- The **number of sales** recorded that day.
+- The **total revenue** for that day.
+- A **Cerrar** button.
+
+When all days are closed, the list shows: *✓ No hay días pendientes de cierre*.
+
+## Closing a day
+
+<Steps>
+  <Step title="Open the Cierre tab">
+    Tap **Cierre** in the bottom navigation bar.
+  </Step>
+  <Step title="Review the pending days">
+    Check the date, sale count, and total for each day in the list.
+  </Step>
+  <Step title="Tap Cerrar">
+    Tap the **Cerrar** button on the day you want to close. A confirmation prompt appears.
+  </Step>
+  <Step title="Confirm">
+    Confirm the closing. The day is removed from the pending list and its sales are locked.
+  </Step>
+  <Step title="Repeat for other pending days">
+    If multiple days are pending, close them one at a time.
+  </Step>
+</Steps>
+
+A success message shows the total and number of sales for the closed day.
+
+## Push notifications
+
+When a day is closed, a push notification is sent to all subscribed devices with the day's total revenue.
+
+<Note>
+  Push notifications require an active OneSignal subscription. To subscribe, tap the bell icon in the app header. You must allow notifications in your browser or device settings.
+</Note>
+
+## Reopening a day (admin only)
+
+If you need to correct a sale after closing a day, an admin can reopen it:
+
+1. Go to the **Reportes** tab.
+2. Find the closed day in the history list — it shows a **Cerrado ↺** badge.
+3. Tap the badge to reopen it.
+4. Confirm the action.
+
+Once reopened, the day's sales can be cancelled or new sales can be recorded for that date. Close the day again when corrections are complete.
+
+<Note>
+  The reopen option is visible only to users with the **Admin** role.
+</Note>
+
+## Best practice
+
+Close each day at the end of business. This keeps your reports accurate, ensures push notifications are sent promptly, and prevents accidental changes to past transactions.

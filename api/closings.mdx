@@ -1,0 +1,159 @@
+---
+title: "Closings API"
+description: "Manage daily sales closings — close, reopen, and query pending closings."
+---
+
+A **closing** locks all sales for a given date. Once a day is closed, its sales cannot be cancelled and new sales cannot be added to it without reopening it first.
+
+<Note>
+  `?action=cierres_realizar` and `?action=cierres_reabrir` require the **admin** role. The pending list endpoint is accessible to all authenticated users.
+</Note>
+
+---
+
+## List pending closings
+
+```
+GET ?action=cierres_pendientes
+```
+
+Returns all days that have at least one sale but no closing record, ordered by date descending.
+
+### Response
+
+<ResponseField name="[]" type="object[]">
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="fecha" type="string">Date in `YYYY-MM-DD` format.</ResponseField>
+    <ResponseField name="num_ventas" type="number">Number of sales on that day.</ResponseField>
+    <ResponseField name="total" type="number">Sum of all sales totals for that day.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=cierres_pendientes" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  { "fecha": "2026-03-26", "num_ventas": 5, "total": 320000 },
+  { "fecha": "2026-03-25", "num_ventas": 3, "total": 175000 }
+]
+```
+
+</ResponseExample>
+
+---
+
+## Close a day
+
+```
+POST ?action=cierres_realizar
+```
+
+Creates a closing record for the specified date, marks all its sales as `cerrada = 1`, and sends a push notification to all subscribed devices.
+
+<Note>
+  The push notification is sent via OneSignal. If the notification fails, the closing is still recorded — it is a non-blocking operation.
+</Note>
+
+### Request body
+
+<ParamField body="fecha" type="string">
+  Date to close in `YYYY-MM-DD` format. Defaults to today.
+</ParamField>
+
+### Response
+
+<ResponseField name="ok" type="boolean">Always `true` on success.</ResponseField>
+<ResponseField name="total" type="number">Total sales amount for the closed day.</ResponseField>
+<ResponseField name="num_ventas" type="number">Number of sales included in the closing.</ResponseField>
+
+### Errors
+
+| Condition | HTTP | Message |
+|-----------|------|---------|
+| Day already closed | `400` | `Ese día ya fue cerrado` |
+| No sales that day | `400` | `No hay ventas ese día para cerrar` |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=cierres_realizar" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"fecha": "2026-03-26"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "ok": true,
+  "total": 320000,
+  "num_ventas": 5
+}
+```
+
+```json Error — already closed
+{ "error": "Ese día ya fue cerrado" }
+```
+
+```json Error — no sales
+{ "error": "No hay ventas ese día para cerrar" }
+```
+
+</ResponseExample>
+
+---
+
+## Reopen a closed day
+
+```
+POST ?action=cierres_reabrir
+```
+
+Deletes the closing record for the specified date and marks all its sales as `cerrada = 0`, unlocking them for cancellation and allowing new sales to be added.
+
+<Warning>
+  Reopening a day is not reversible through the API — you must run `?action=cierres_realizar` again to re-close it.
+</Warning>
+
+### Request body
+
+<ParamField body="fecha" type="string">
+  Date to reopen in `YYYY-MM-DD` format. Defaults to today.
+</ParamField>
+
+### Response
+
+<ResponseField name="ok" type="boolean">Always `true` on success.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=cierres_reabrir" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"fecha": "2026-03-26"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "ok": true }
+```
+
+</ResponseExample>

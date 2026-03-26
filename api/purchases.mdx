@@ -1,0 +1,255 @@
+---
+title: "Purchases API"
+description: "Record and retrieve purchase transactions."
+---
+
+<Note>
+  All endpoints in this group require authentication. No admin role is needed.
+</Note>
+
+## List purchases
+
+```
+GET ?action=compras_lista
+```
+
+Returns the 60 most recent purchase headers, ordered by date descending.
+
+### Response
+
+<ResponseField name="[]" type="object[]">
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="id" type="number">Purchase ID.</ResponseField>
+    <ResponseField name="codigo" type="string">Auto-generated purchase code (e.g. `"C260320ABCD"`).</ResponseField>
+    <ResponseField name="usuario_id" type="number">ID of the user who registered the purchase.</ResponseField>
+    <ResponseField name="usuario_nombre" type="string">Display name of that user.</ResponseField>
+    <ResponseField name="fecha" type="string">Purchase date in `YYYY-MM-DD` format.</ResponseField>
+    <ResponseField name="total" type="number">Total cost of the purchase.</ResponseField>
+    <ResponseField name="nota" type="string">Optional note, or `null`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=compras_lista" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+---
+
+## Get purchase details
+
+```
+GET ?action=compras_detalle
+```
+
+Returns a single purchase header with all its line items.
+
+### Query parameters
+
+<ParamField query="id" type="number" required>
+  ID of the purchase to retrieve.
+</ParamField>
+
+### Response
+
+<ResponseField name="id" type="number">Purchase ID.</ResponseField>
+<ResponseField name="codigo" type="string">Purchase code.</ResponseField>
+<ResponseField name="usuario_id" type="number">ID of the registering user.</ResponseField>
+<ResponseField name="usuario_nombre" type="string">Name of the registering user.</ResponseField>
+<ResponseField name="fecha" type="string">Purchase date.</ResponseField>
+<ResponseField name="total" type="number">Total cost.</ResponseField>
+<ResponseField name="nota" type="string">Optional note, or `null`.</ResponseField>
+<ResponseField name="items" type="object[]">
+  Line items for the purchase.
+  <Expandable title="item properties">
+    <ResponseField name="id" type="number">Item ID.</ResponseField>
+    <ResponseField name="compra_id" type="number">Parent purchase ID.</ResponseField>
+    <ResponseField name="producto_id" type="number">Linked product ID.</ResponseField>
+    <ResponseField name="descripcion" type="string">Product description at time of purchase.</ResponseField>
+    <ResponseField name="cantidad" type="number">Units purchased.</ResponseField>
+    <ResponseField name="precio_compra" type="number">Unit cost, or `null` if not recorded.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=compras_detalle&id=7" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 7,
+  "codigo": "C260315B2E1",
+  "usuario_id": 1,
+  "usuario_nombre": "Admin",
+  "fecha": "2026-03-15",
+  "total": 420000,
+  "nota": null,
+  "items": [
+    { "id": 12, "compra_id": 7, "producto_id": 5, "descripcion": "Bleu de Chanel 100ml", "cantidad": 5, "precio_compra": 42000 },
+    { "id": 13, "compra_id": 7, "producto_id": 3, "descripcion": "Acqua di Gio 50ml", "cantidad": 2, "precio_compra": 35000 }
+  ]
+}
+```
+
+```json Error — 404
+{ "error": "Compra no encontrada" }
+```
+
+</ResponseExample>
+
+---
+
+## Purchases grouped by day
+
+```
+GET ?action=compras_por_dia
+```
+
+Returns a daily summary of purchases for the last 60 days, ordered by date descending.
+
+### Response
+
+<ResponseField name="[]" type="object[]">
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="fecha" type="string">Date in `YYYY-MM-DD` format.</ResponseField>
+    <ResponseField name="num_compras" type="number">Number of purchase records on that day.</ResponseField>
+    <ResponseField name="total_invertido" type="number">Total amount invested on that day.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=compras_por_dia" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+---
+
+## Purchase details for a specific day
+
+```
+GET ?action=compras_dia_detalle
+```
+
+Returns all purchase records for a given date, each with their line items embedded.
+
+### Query parameters
+
+<ParamField query="fecha" type="string">
+  Date in `YYYY-MM-DD` format. Defaults to today.
+</ParamField>
+
+### Response
+
+Array of purchase objects with the same shape as `?action=compras_detalle`, each including an `items` array.
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=compras_dia_detalle&fecha=2026-03-15" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+---
+
+## Create a purchase
+
+```
+POST ?action=compras_nueva
+```
+
+Records a bulk purchase with multiple products. Stock is incremented for each product in the items list.
+
+<Tip>
+  To restock a single product from the admin panel, use `?action=productos_add_stock` instead — it creates a single-item purchase automatically.
+</Tip>
+
+### Request body
+
+<ParamField body="items" type="object[]" required>
+  Array of products being purchased. Must contain at least one item.
+  <Expandable title="item properties" defaultOpen={true}>
+    <ParamField body="producto_id" type="number" required>
+      ID of the product to restock.
+    </ParamField>
+    <ParamField body="descripcion" type="string" required>
+      Description to store on the purchase item record.
+    </ParamField>
+    <ParamField body="cantidad" type="number" required>
+      Number of units purchased.
+    </ParamField>
+    <ParamField body="precio_compra" type="number">
+      Unit cost. Optional — omit if the cost is not being tracked.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="total" type="number">
+  Total cost of the entire purchase. This value is stored as-is and overrides any per-item calculation.
+</ParamField>
+
+<ParamField body="fecha" type="string">
+  Purchase date in `YYYY-MM-DD` format. Defaults to today.
+</ParamField>
+
+<ParamField body="nota" type="string">
+  Optional note for the purchase.
+</ParamField>
+
+### Response
+
+<ResponseField name="ok" type="boolean">Always `true` on success.</ResponseField>
+<ResponseField name="codigo" type="string">Auto-generated purchase code.</ResponseField>
+<ResponseField name="total" type="number">Total cost as recorded.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=compras_nueva" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{
+    "total": 420000,
+    "fecha": "2026-03-20",
+    "nota": "Proveedor Aromatics",
+    "items": [
+      { "producto_id": 5, "descripcion": "Bleu de Chanel 100ml", "cantidad": 5, "precio_compra": 42000 },
+      { "producto_id": 3, "descripcion": "Acqua di Gio 50ml", "cantidad": 6, "precio_compra": 35000 }
+    ]
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "ok": true,
+  "codigo": "C260320D4A2",
+  "total": 420000
+}
+```
+
+```json Error — 400
+{ "error": "La compra no tiene ítems" }
+```
+
+</ResponseExample>

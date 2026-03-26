@@ -1,0 +1,381 @@
+---
+title: "Products API"
+description: "Manage the product catalog, stock levels, and low-stock alerts."
+---
+
+## List products
+
+```
+GET ?action=productos
+```
+
+Returns all products joined with their type and size. Supports optional filters.
+
+### Query parameters
+
+<ParamField query="tipo_id" type="number">
+  Filter by product type ID.
+</ParamField>
+
+<ParamField query="activo" type="number">
+  Filter by active status. `1` for active only, `0` for inactive only. Omit to return all.
+</ParamField>
+
+### Response
+
+<ResponseField name="[]" type="object[]">
+  Array of product objects.
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="id" type="number">Product ID.</ResponseField>
+    <ResponseField name="tipo_id" type="number">ID of the product type.</ResponseField>
+    <ResponseField name="nombre" type="string">Product name.</ResponseField>
+    <ResponseField name="tamano_id" type="number">ID of the size, or `null` if the type does not use sizes.</ResponseField>
+    <ResponseField name="precio_base" type="number">Base sale price.</ResponseField>
+    <ResponseField name="stock" type="number">Current stock quantity.</ResponseField>
+    <ResponseField name="stock_minimo" type="number">Minimum stock threshold for alerts.</ResponseField>
+    <ResponseField name="activo" type="number">`1` active, `0` inactive.</ResponseField>
+    <ResponseField name="tipo_nombre" type="string">Display name of the product type.</ResponseField>
+    <ResponseField name="lleva_tamano" type="number">`1` if the type requires a size, `0` otherwise.</ResponseField>
+    <ResponseField name="tamano_nombre" type="string">Display name of the size, or `null`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=productos&activo=1" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+---
+
+## List products available for sale
+
+```
+GET ?action=productos_venta
+```
+
+Returns only active products whose stock is greater than zero, and whose type is also active. Intended for use in the sales form.
+
+The response shape is identical to `?action=productos`.
+
+---
+
+## Create or update a product
+
+```
+POST ?action=productos_save
+```
+
+<Note>
+  Requires the **admin** role.
+</Note>
+
+Creates a new product when `id` is omitted. Updates an existing product when `id` is provided. Editing a product never modifies its current stock.
+
+### Request body
+
+<ParamField body="id" type="number">
+  ID of the product to update. Omit to create.
+</ParamField>
+
+<ParamField body="tipo_id" type="number" required>
+  ID of the product type.
+</ParamField>
+
+<ParamField body="nombre" type="string" required>
+  Product name.
+</ParamField>
+
+<ParamField body="tamano_id" type="number">
+  ID of the size. Required when the selected type has `lleva_tamano = 1`.
+</ParamField>
+
+<ParamField body="precio_base" type="number">
+  Base sale price. Defaults to `0`.
+</ParamField>
+
+<ParamField body="stock_minimo" type="number">
+  Minimum stock threshold. Defaults to `5`.
+</ParamField>
+
+### Response
+
+**Create:** returns `{"ok": true, "id": <newId>}`  
+**Update:** returns `{"ok": true}`
+
+<Warning>
+  A duplicate is detected when a product with the same `tipo_id`, `nombre`, and `tamano_id` already exists. The API returns `400` in that case.
+</Warning>
+
+<RequestExample>
+
+```bash Create product
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=productos_save" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"tipo_id": 2, "nombre": "Acqua di Gio", "tamano_id": 3, "precio_base": 85000, "stock_minimo": 3}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Create — 200
+{ "ok": true, "id": 12 }
+```
+
+```json Error — 400
+{ "error": "Ya existe un producto con ese tipo, nombre y tamaño" }
+```
+
+</ResponseExample>
+
+---
+
+## Activate or deactivate a product
+
+```
+POST ?action=productos_toggle
+```
+
+<Note>
+  Requires the **admin** role.
+</Note>
+
+Toggles the `activo` flag of a product.
+
+### Request body
+
+<ParamField body="id" type="number" required>
+  ID of the product to toggle.
+</ParamField>
+
+---
+
+## Add stock to a product
+
+```
+POST ?action=productos_add_stock
+```
+
+<Note>
+  Requires the **admin** role.
+</Note>
+
+Increases the stock of a single product and automatically creates a purchase record for traceability.
+
+<Tip>
+  For adding stock to multiple products at once, use `?action=compras_nueva` instead.
+</Tip>
+
+### Request body
+
+<ParamField body="id" type="number" required>
+  ID of the product to restock.
+</ParamField>
+
+<ParamField body="cantidad" type="number" required>
+  Number of units to add. Must be greater than zero.
+</ParamField>
+
+<ParamField body="precio_compra" type="number">
+  Total purchase cost for this restock (optional).
+</ParamField>
+
+<ParamField body="precio_unitario" type="number">
+  Cost per unit (optional). Stored on the purchase item record.
+</ParamField>
+
+<ParamField body="fecha" type="string">
+  Purchase date in `YYYY-MM-DD` format. Defaults to today.
+</ParamField>
+
+### Response
+
+<ResponseField name="ok" type="boolean">Always `true` on success.</ResponseField>
+<ResponseField name="stock" type="number">New total stock after the addition.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=productos_add_stock" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"id": 5, "cantidad": 10, "precio_unitario": 42000, "fecha": "2026-03-20"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "ok": true, "stock": 14 }
+```
+
+</ResponseExample>
+
+---
+
+## Low-stock alerts
+
+```
+GET ?action=alertas_stock
+```
+
+Returns all active products whose current stock is at or below their `stock_minimo` threshold, ordered by stock ascending (most critical first).
+
+### Response
+
+<ResponseField name="[]" type="object[]">
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="id" type="number">Product ID.</ResponseField>
+    <ResponseField name="nombre" type="string">Product name.</ResponseField>
+    <ResponseField name="stock" type="number">Current stock quantity.</ResponseField>
+    <ResponseField name="stock_minimo" type="number">Minimum stock threshold.</ResponseField>
+    <ResponseField name="tipo_nombre" type="string">Product type name.</ResponseField>
+    <ResponseField name="tamano_nombre" type="string">Size name, or `null`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=alertas_stock" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  { "id": 7, "nombre": "Bleu de Chanel", "stock": 1, "stock_minimo": 3, "tipo_nombre": "Lujo", "tamano_nombre": "100ml" },
+  { "id": 3, "nombre": "Acqua di Gio", "stock": 2, "stock_minimo": 3, "tipo_nombre": "Lujo", "tamano_nombre": "50ml" }
+]
+```
+
+</ResponseExample>
+
+---
+
+## Types
+
+Product types group the catalog (for example: Lujo, Single). A type can optionally require a size.
+
+### List types
+
+```
+GET ?action=tipos
+```
+
+Returns all product types ordered by name.
+
+<ResponseField name="[]" type="object[]">
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="id" type="number">Type ID.</ResponseField>
+    <ResponseField name="nombre" type="string">Type name.</ResponseField>
+    <ResponseField name="lleva_tamano" type="number">`1` if products of this type must have a size, `0` otherwise.</ResponseField>
+    <ResponseField name="activo" type="number">`1` active, `0` inactive.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Create or update a type
+
+```
+POST ?action=tipos_save
+```
+
+<Note>
+  Requires the **admin** role.
+</Note>
+
+<ParamField body="id" type="number">
+  ID of the type to update. Omit to create.
+</ParamField>
+
+<ParamField body="nombre" type="string" required>
+  Type name. Must be unique.
+</ParamField>
+
+<ParamField body="lleva_tamano" type="number">
+  `1` to require a size for products of this type, `0` otherwise. Defaults to `0`.
+</ParamField>
+
+### Activate or deactivate a type
+
+```
+POST ?action=tipos_toggle
+```
+
+<Note>
+  Requires the **admin** role.
+</Note>
+
+<ParamField body="id" type="number" required>
+  ID of the type to toggle.
+</ParamField>
+
+---
+
+## Sizes
+
+Sizes are associated with product types that have `lleva_tamano = 1` (for example: 30ml, 50ml, 100ml).
+
+### List sizes
+
+```
+GET ?action=tamanos
+```
+
+Returns all active sizes ordered by `orden`, then name.
+
+<ResponseField name="[]" type="object[]">
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="id" type="number">Size ID.</ResponseField>
+    <ResponseField name="nombre" type="string">Size label (e.g. `"50ml"`).</ResponseField>
+    <ResponseField name="orden" type="number">Sort order.</ResponseField>
+    <ResponseField name="activo" type="number">`1` active, `0` inactive.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Create or update a size
+
+```
+POST ?action=tamanos_save
+```
+
+<Note>
+  Requires the **admin** role.
+</Note>
+
+<ParamField body="id" type="number">
+  ID of the size to update. Omit to create.
+</ParamField>
+
+<ParamField body="nombre" type="string" required>
+  Size label. Must be unique.
+</ParamField>
+
+<ParamField body="orden" type="number">
+  Sort order for display. Defaults to `0`.
+</ParamField>
+
+### Activate or deactivate a size
+
+```
+POST ?action=tamanos_toggle
+```
+
+<Note>
+  Requires the **admin** role.
+</Note>
+
+<ParamField body="id" type="number" required>
+  ID of the size to toggle.
+</ParamField>

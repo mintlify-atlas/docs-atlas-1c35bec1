@@ -1,0 +1,92 @@
+---
+title: "Installation"
+description: "Deploy Asaria Perfumería to your hosting server in three steps."
+---
+
+## Requirements
+
+Before you begin, confirm your hosting environment meets these requirements:
+
+- **PHP 7.4 or higher** (most shared hosts offer PHP 8.x)
+- **MySQL 5.7 or higher**
+- **PDO extension** enabled (enabled by default on most shared hosts)
+
+## Installation steps
+
+<Steps>
+  <Step title="Create the database">
+    In cPanel, open **MySQL Databases** and complete the following:
+
+    1. Create a new database (e.g., `myuser_perfumes`).
+    2. Create a new MySQL user with a strong password.
+    3. Add the user to the database and grant **All Privileges**.
+
+    Note the database name, username, and password — you will need them in the next step.
+  </Step>
+
+  <Step title="Import the database schema">
+    In cPanel, open **phpMyAdmin** and:
+
+    1. Select the database you just created from the left panel.
+    2. Click the **Import** tab.
+    3. Click **Choose File** and select `setup.sql` from the project folder.
+    4. Click **Go** to run the import.
+
+    This creates all required tables and inserts the default admin user and sample data.
+  </Step>
+
+  <Step title="Configure the application">
+    Open `includes/config.php` and update the three database constants to match the credentials you created:
+
+    ```php
+    define('DB_NAME', 'your_database_name');  // <-- change this
+    define('DB_USER', 'your_mysql_user');      // <-- change this
+    define('DB_PASS', 'your_mysql_password');  // <-- change this
+    ```
+
+    See the [Configuration](/configuration) page for full details on all available constants.
+  </Step>
+
+  <Step title="Upload the project to your server">
+    Upload the entire `perfumes/` project folder to `public_html/` using FTP or cPanel's **File Manager**.
+
+    After uploading, your directory structure should look like:
+
+    ```
+    public_html/
+    └── perfumes/
+        ├── index.php
+        ├── app.php
+        ├── includes/
+        ├── api/
+        └── setup.sql
+    ```
+  </Step>
+</Steps>
+
+## Access the app
+
+Once uploaded, open your browser and navigate to:
+
+```
+https://yourdomain.com/perfumes/
+```
+
+You will see the Asaria Perfumería login screen.
+
+## Default credentials
+
+The database import creates a default admin account:
+
+| Field    | Value      |
+| -------- | ---------- |
+| Username | `admin`    |
+| Password | `admin123` |
+
+<Warning>
+  Change the default password immediately after your first login. Go to **Admin → Users → Edit** to update it. Leaving the default credentials active is a serious security risk.
+</Warning>
+
+<Note>
+  Asaria Perfumería is a Progressive Web App (PWA). On mobile devices, users can tap **Add to Home Screen** in their browser to install it as a standalone app icon — no app store required.
+</Note>

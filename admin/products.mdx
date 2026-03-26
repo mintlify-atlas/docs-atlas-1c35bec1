@@ -1,0 +1,68 @@
+---
+title: "Product Management"
+description: "Create, edit, and manage the product catalog and stock."
+---
+
+## Creating a product
+
+Navigate to the **Administration** section and scroll to the **Productos** card. Click **+ Nuevo**.
+
+<Steps>
+  <Step title="Select a type">
+    Choose a product type from the **Tipo** dropdown. Only active types appear here. The type you select determines whether a size is required.
+  </Step>
+  <Step title="Enter a name">
+    Type the product name in the **Nombre** field.
+  </Step>
+  <Step title="Select a size (if required)">
+    If the selected type has the **Lleva tamaño** flag enabled, a **Tamaño** dropdown appears. You must select a size before saving.
+  </Step>
+  <Step title="Set a base price">
+    Enter the selling price in the **Precio base** field.
+  </Step>
+  <Step title="Set the minimum stock threshold">
+    Enter a value in the **Stock mínimo** field. The default is `5`. The system triggers a low-stock alert when current stock falls to or below this number.
+  </Step>
+  <Step title="Save">
+    Click **Guardar**. The product is created with a stock of `0`.
+  </Step>
+</Steps>
+
+<Tip>
+  Set `stock_minimo` to a value that gives you enough lead time to reorder. A threshold of `5` means you receive a warning when only 5 units remain, so choose a number that reflects your typical reorder time.
+</Tip>
+
+## Uniqueness constraint
+
+A product is identified by the combination of **type + name + size**. The system rejects any attempt to create a duplicate using the same combination. For example, you can have "Single 30ml" and "Single 50ml" as separate products, but you cannot have two "Single 30ml" entries under the same type.
+
+## Editing a product
+
+Click **Editar** next to any product. You can modify the type, name, size, base price, and minimum stock threshold. Editing a product does **not** change its current stock level.
+
+## Activating and deactivating products
+
+Click **Inactivar** to deactivate a product, or **Activar** to reactivate it.
+
+<Note>
+  Deactivated products are hidden from the sales screen. Staff cannot add them to a sale until you reactivate them. Stock data is preserved.
+</Note>
+
+## Adding stock
+
+To add inventory to an existing product, click **+ Inventario** next to the product in the list.
+
+Fill in the following fields:
+
+| Field | Required | Description |
+|---|---|---|
+| **Cantidad** | Yes | Number of units to add |
+| **Precio unitario** | No | Cost per unit — filling this auto-calculates the total |
+| **Precio total** | No | Total purchase cost — filling this auto-calculates the unit price |
+| **Fecha** | Yes | Purchase date (defaults to today) |
+
+Click **Guardar**. The quantity is added to the product's current stock and a purchase record is created in the system.
+
+## Low-stock alerts
+
+The system automatically flags products where `stock <= stock_minimo`. You can view current alerts from any screen that displays inventory status. Restock the product using the **+ Inventario** button to clear the alert.

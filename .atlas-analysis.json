@@ -1,0 +1,86 @@
+{
+  "projectType": "saas",
+  "projectName": "Asaria Perfumería",
+  "projectDescription": "A full-stack PHP web application (PWA) for managing perfume sales, inventory, purchases, and daily closings for a perfumery business.",
+  "theme": "almond",
+  "primaryColor": "#c9a96e",
+  "lightColor": "#e8c99a",
+  "darkColor": "#1a1520",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "configuration"]
+          },
+          {
+            "group": "Using the App",
+            "pages": ["guides/sales", "guides/inventory", "guides/purchases", "guides/closings", "guides/reports"]
+          },
+          {
+            "group": "Administration",
+            "pages": ["admin/users", "admin/products", "admin/types-sizes"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api/overview", "api/authentication"]
+          },
+          {
+            "group": "Endpoints",
+            "pages": ["api/users", "api/products", "api/sales", "api/purchases", "api/closings", "api/reports"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Point-of-sale (POS) interface with cart and multi-item sales",
+    "Inventory management with low-stock alerts",
+    "Daily closing workflow with push notifications via OneSignal",
+    "Purchase tracking with automatic stock updates",
+    "Sales reports and dashboard with Chart.js visualizations",
+    "Role-based access control (admin vs. vendedor)",
+    "Progressive Web App (PWA) installable on mobile devices",
+    "Product catalog with configurable types and sizes"
+  ],
+  "publicApiSurface": [
+    "POST ?action=login",
+    "POST ?action=logout",
+    "GET ?action=me",
+    "GET ?action=usuarios",
+    "POST ?action=usuarios_save",
+    "POST ?action=usuarios_toggle",
+    "GET ?action=tipos",
+    "POST ?action=tipos_save",
+    "POST ?action=tipos_toggle",
+    "GET ?action=tamanos",
+    "POST ?action=tamanos_save",
+    "POST ?action=tamanos_toggle",
+    "GET ?action=productos",
+    "GET ?action=productos_venta",
+    "POST ?action=productos_save",
+    "POST ?action=productos_toggle",
+    "POST ?action=productos_add_stock",
+    "GET ?action=alertas_stock",
+    "GET ?action=ventas_abiertas",
+    "GET ?action=ventas_dia",
+    "POST ?action=ventas_nueva",
+    "POST ?action=ventas_cancelar",
+    "GET ?action=cierres_pendientes",
+    "POST ?action=cierres_realizar",
+    "POST ?action=cierres_reabrir",
+    "GET ?action=reportes_dias",
+    "GET ?action=reportes_resumen",
+    "GET ?action=reportes_dashboard",
+    "GET ?action=compras_lista",
+    "GET ?action=compras_detalle",
+    "POST ?action=compras_nueva"
+  ]
+}

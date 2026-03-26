@@ -1,0 +1,85 @@
+---
+title: "Making Sales"
+description: "Use the point-of-sale interface to record sales quickly and accurately."
+---
+
+The **Venta** (Sales) tab is the main point-of-sale screen. You can build a cart with multiple items, adjust prices, add notes, and confirm the transaction in a few taps.
+
+## Sales workflow
+
+<Steps>
+  <Step title="Select a product type">
+    Tap a type chip (e.g. *Envase Single*, *Perfume 1.1*) from the **Tipo de producto** row. Only active types are shown.
+  </Step>
+  <Step title="Select a size (if applicable)">
+    If the selected type uses sizes, a **Tamaño** row appears. Tap the size you want (e.g. *30ml*, *50ml*, *100ml*). Products are then filtered to match that size.
+  </Step>
+  <Step title="Choose a product">
+    Tap a product card from the grid. The base price fills in automatically. Products at or below their minimum stock threshold are flagged with a ⚠ warning.
+  </Step>
+  <Step title="Adjust the price and quantity">
+    Change the **Precio ($)** field if you need to override the base price. Set **Cantidad** to the number of units. Optionally add a per-item **Nota** (e.g. *extra fragrance, special color*).
+  </Step>
+  <Step title="Add to cart">
+    Tap **+ Agregar al carrito**. The cart card appears at the bottom showing all items, quantities, and the running total.
+  </Step>
+  <Step title="Repeat for additional items">
+    Repeat steps 1–5 for each product in the same transaction. All items accumulate in a single cart.
+  </Step>
+  <Step title="Confirm the sale">
+    Optionally add a sale-level **Nota** (customer name, observations). Tap **✓ Confirmar Venta** to submit.
+  </Step>
+</Steps>
+
+<Note>
+  When a sale is confirmed, stock is automatically reduced for each product in the cart. You don't need to update inventory manually.
+</Note>
+
+## The cart
+
+The cart shows every item you've added with its quantity, unit price, and total. You can:
+
+- **Remove a single item** — tap the × button next to any line.
+- **Clear everything** — tap **✗ Limpiar carrito** to start over.
+- **Add a sale note** — enter a customer name or any observation in the **Nota de la venta** field before confirming.
+
+The cart total updates in real time as you add or remove items.
+
+## Changing the sale date
+
+By default the sale date is set to today. You can tap the date picker in the top-right corner of the **Nueva Venta** card to record a sale for a different date — useful when entering transactions retroactively.
+
+## Sale history
+
+Switch to the **Historial** tab to see all sales for days that have not yet been closed. Each sale shows its code, seller, total, and the individual line items.
+
+## Cancelling a sale
+
+In the **Historial** tab you can cancel any sale that belongs to an open (not yet closed) day. Cancellation:
+
+- Removes the sale from the totals.
+- **Automatically restores stock** for every item in that sale.
+
+<Warning>
+  Once a day is closed, its sales are locked permanently and cannot be cancelled. Close each day only when you are sure all corrections have been made.
+</Warning>
+
+## Insufficient stock
+
+If the quantity you try to add to the cart exceeds the available stock, you'll see an error message:
+
+```
+Stock insuficiente. Quedan X uds disponibles.
+```
+
+Reduce the quantity or check the **Inventario** tab to restock before proceeding.
+
+## Selling on a closed day
+
+If you try to confirm a sale for a date that has already been closed, the API returns an error:
+
+```
+El día ya está cerrado. ¿Desea reabrirlo para hacer esta venta?
+```
+
+An admin must first reopen the day (via the **Reportes** tab → tap the **Cerrado ↺** badge) before the sale can be recorded. See [Daily Closings](/guides/closings) for the reopen workflow. Reopening removes the finality of that closing, so use it only when a genuine correction is needed.

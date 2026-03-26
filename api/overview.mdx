@@ -1,0 +1,133 @@
+---
+title: "API Overview"
+description: "How the Asaria Perfumería REST API works — routing, requests, and responses."
+---
+
+The Asaria Perfumería API is a JSON REST API served from a single PHP entry point. All requests go to the same file and are routed by an `action` query parameter.
+
+## Base URL
+
+```
+https://yourdomain.com/perfumes/api/index.php
+```
+
+Replace `yourdomain.com/perfumes` with the path where you deployed the app.
+
+## Routing
+
+Every request — regardless of HTTP method — targets the same URL. The `action` query parameter selects the operation:
+
+```
+https://yourdomain.com/perfumes/api/index.php?action=productos
+```
+
+If the `action` value does not match a known route, the API returns a `404` error.
+
+## HTTP methods
+
+Each action only accepts one HTTP method — either `GET` or `POST`. Sending the wrong method returns a `405 Method Not Allowed` error.
+
+- **GET** actions read data. Parameters are passed in the query string.
+- **POST** actions create, update, or delete data. The request body must be JSON.
+
+## Request format
+
+For `POST` requests, send the body as JSON and include the `Content-Type` header:
+
+```bash
+curl -X POST "https://yourdomain.com/perfumes/api/index.php?action=ventas_nueva" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"items": [{"producto_id": 3, "descripcion": "Single 50ml", "precio": 17000, "cantidad": 1}]}'
+```
+
+For `GET` requests, append any filters directly to the query string:
+
+```bash
+curl "https://yourdomain.com/perfumes/api/index.php?action=ventas_dia&fecha=2025-03-01"
+```
+
+## Response format
+
+All responses are JSON. The `Content-Type` header is always `application/json; charset=utf-8`.
+
+**Successful response** — returns the requested data directly, or `{"ok": true}` for operations with no meaningful return value:
+
+```json
+{
+  "nombre": "Ana García",
+  "rol": "vendedor"
+}
+```
+
+```json
+{
+  "ok": true
+}
+```
+
+**Error response** — always has an `error` key with a human-readable message and an appropriate HTTP status code:
+
+```json
+{
+  "error": "Usuario o contraseña incorrectos"
+}
+```
+
+## Authentication
+
+The API uses PHP session-based authentication. You must call `?action=login` before accessing protected routes. See the [Authentication](/api/authentication) page for full details.
+
+## Status codes
+
+| Code | Meaning |
+|------|---------|
+| `200` | Success |
+| `400` | Bad request — missing or invalid fields |
+| `401` | Not authenticated — no active session |
+| `403` | Forbidden — admin role required |
+| `404` | Action not found |
+| `405` | Wrong HTTP method |
+| `500` | Server error |
+
+## Available actions
+
+| Action | Method | Auth required | Description |
+|--------|--------|---------------|-------------|
+| `login` | POST | No | Start a session with username and password |
+| `logout` | POST | No | End the current session |
+| `me` | GET | Yes | Return current authenticated user info |
+| `usuarios` | GET | Admin | List all users |
+| `usuarios_save` | POST | Admin | Create or update a user |
+| `usuarios_toggle` | POST | Admin | Activate or deactivate a user |
+| `tipos` | GET | Yes | List product types |
+| `tipos_save` | POST | Admin | Create or update a product type |
+| `tipos_toggle` | POST | Admin | Activate or deactivate a product type |
+| `tamanos` | GET | Yes | List product sizes |
+| `tamanos_save` | POST | Admin | Create or update a product size |
+| `tamanos_toggle` | POST | Admin | Activate or deactivate a product size |
+| `productos` | GET | Yes | List all products |
+| `productos_venta` | GET | Yes | List products available for sale |
+| `productos_save` | POST | Admin | Create or update a product |
+| `productos_toggle` | POST | Admin | Activate or deactivate a product |
+| `productos_add_stock` | POST | Admin | Add stock to a product |
+| `alertas_stock` | GET | Yes | List products below minimum stock threshold |
+| `ventas_abiertas` | GET | Yes | List open (not closed) sales |
+| `ventas_dia` | GET | Yes | List sales for a specific day |
+| `ventas_nueva` | POST | Yes | Record a new sale |
+| `ventas_cancelar` | POST | Yes | Cancel a sale (sellers can only cancel their own) |
+| `cierres_pendientes` | GET | Yes | List days pending a closing |
+| `cierres_realizar` | POST | Admin | Close a sales day |
+| `cierres_reabrir` | POST | Admin | Reopen a closed sales day |
+| `reportes_dias` | GET | Yes | Daily sales totals report |
+| `reportes_resumen` | GET | Yes | Summary report for a period |
+| `reportes_dashboard` | GET | Yes | Dashboard metrics |
+| `compras_lista` | GET | Yes | List all purchases |
+| `compras_detalle` | GET | Yes | Detail of a single purchase |
+| `compras_por_dia` | GET | Yes | Purchases grouped by day |
+| `compras_dia_detalle` | GET | Yes | Purchase detail for a specific day |
+| `compras_nueva` | POST | Yes | Record a new purchase |
+
+<Note>
+  "Admin" in the Auth column means the request fails with `403` if the logged-in user has the `vendedor` role.
+</Note>

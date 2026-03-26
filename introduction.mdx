@@ -1,0 +1,65 @@
+---
+title: "Asaria Perfumería"
+description: "A complete point-of-sale and inventory management system for perfumery businesses — installable as a PWA on any device."
+---
+
+Asaria Perfumería is a full-stack web application built for perfume retailers. It gives you a fast point-of-sale interface, real-time inventory tracking, daily closing workflows, and sales analytics — all in a single app you can install on your phone or tablet.
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="server" href="/installation">
+    Deploy to your hosting in minutes with cPanel and phpMyAdmin
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration">
+    Connect your database and set up your environment
+  </Card>
+  <Card title="Making Sales" icon="cash-register" href="/guides/sales">
+    Learn the point-of-sale workflow from cart to confirmation
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore the full REST API for all resources
+  </Card>
+</CardGroup>
+
+## What's included
+
+<CardGroup cols={2}>
+  <Card title="Point of Sale" icon="basket-shopping">
+    Add multiple products to a cart, adjust prices, and confirm sales in seconds. Automatic stock deduction on every sale.
+  </Card>
+  <Card title="Inventory Management" icon="boxes-stacked">
+    View real-time stock levels filtered by product type. Low-stock alerts appear automatically when inventory falls below your minimum threshold.
+  </Card>
+  <Card title="Purchase Tracking" icon="truck">
+    Record individual restocks or bulk purchases with dates and totals. Every restock is logged and traceable.
+  </Card>
+  <Card title="Daily Closings" icon="lock">
+    Close each sales day to lock transactions. Receive a push notification with the day's total. Reopen a day if corrections are needed.
+  </Card>
+  <Card title="Reports & Dashboard" icon="chart-bar">
+    View daily sales totals, top-selling products, and sales by product type for the current month. Powered by Chart.js.
+  </Card>
+  <Card title="User Roles" icon="users">
+    Two roles — **Admin** and **Vendedor** (seller). Admins manage products, users, types, and sizes. Sellers can make and view sales.
+  </Card>
+</CardGroup>
+
+## Quick start
+
+<Steps>
+  <Step title="Create your database">
+    In cPanel, create a MySQL database and user, then import `setup.sql` via phpMyAdmin. This creates all tables and loads sample data.
+  </Step>
+  <Step title="Configure the connection">
+    Edit `includes/config.php` with your database name, username, and password.
+  </Step>
+  <Step title="Upload to your host">
+    Upload the project folder to `public_html/` on your hosting server.
+  </Step>
+  <Step title="Log in">
+    Navigate to your domain and log in with the default credentials: **admin / admin123**. Change your password immediately from Admin → Users.
+  </Step>
+</Steps>
+
+<Note>
+  Asaria Perfumería requires PHP 7.4 or higher and MySQL 5.7 or higher with PDO enabled. Most shared hosting providers meet these requirements.
+</Note>

@@ -1,0 +1,65 @@
+---
+title: "User Management"
+description: "Create and manage user accounts and roles in Asaria Perfumería."
+---
+
+## Roles
+
+Asaria Perfumería has two roles. Every user account is assigned one of these roles at creation time.
+
+| Permission | Admin | Vendedor |
+|---|---|---|
+| Make sales | Yes | Yes |
+| View sales history | Yes | Yes |
+| View inventory | Yes | Yes |
+| View reports | Yes | Yes |
+| Manage products | Yes | No |
+| Manage types & sizes | Yes | No |
+| Process day closings | Yes | No |
+| Manage purchases | Yes | No |
+| Manage users | Yes | No |
+
+<Warning>
+  The system ships with a default admin account: username `admin`, password `admin123`. Change this password immediately after your first login. Anyone who knows these credentials has full access to your system.
+</Warning>
+
+## Creating a user
+
+Navigate to the **Administration** section and scroll to the **Usuarios** card. Click **+ Nuevo**.
+
+<Steps>
+  <Step title="Enter a full name">
+    Type the user's display name in the **Nombre** field. This name appears throughout the interface.
+  </Step>
+  <Step title="Enter a username">
+    Type a unique login handle in the **Usuario** field. Usernames must be unique — the system rejects duplicates.
+  </Step>
+  <Step title="Set a password">
+    Enter a password in the **Contraseña** field. A password is required when creating a new account.
+  </Step>
+  <Step title="Select a role">
+    Choose **admin** or **vendedor** from the **Rol** dropdown.
+  </Step>
+  <Step title="Save">
+    Click **Guardar**. The new account is active immediately.
+  </Step>
+</Steps>
+
+## Editing a user
+
+Click **Editar** next to any user in the list. You can change the following fields:
+
+- **Nombre** — display name
+- **Usuario** — login username
+- **Rol** — admin or vendedor
+- **Contraseña** — leave this field blank to keep the existing password; fill it in to set a new one
+
+Click **Guardar** to apply your changes.
+
+## Activating and deactivating users
+
+Click **Des.** to deactivate an active user, or **Act.** to reactivate an inactive user. Deactivated users cannot log in.
+
+<Note>
+  The primary `admin` account cannot be deactivated. Its toggle button is hidden in the interface, and the API enforces this restriction on the server side.
+</Note>

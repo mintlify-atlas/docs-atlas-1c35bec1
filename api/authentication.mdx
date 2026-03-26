@@ -1,0 +1,150 @@
+---
+title: "Authentication"
+description: "How to authenticate with the Asaria Perfumería API using session-based login."
+---
+
+The API uses PHP sessions for authentication. There are no API keys or tokens — you authenticate by posting credentials once, and the server sets a session cookie that your client sends automatically on subsequent requests.
+
+## Log in
+
+Send a `POST` request to `?action=login` with your credentials in the JSON body. On success, the server starts a session and sets a `PHPSESSID` cookie.
+
+```bash
+curl -c cookies.txt -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=login" \
+  -H "Content-Type: application/json" \
+  -d '{"usuario": "admin", "password": "admin123"}'
+```
+
+### Request body
+
+<ParamField body="usuario" type="string" required>
+  The username of the account to authenticate as.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The account password in plain text. Verified server-side against a bcrypt hash.
+</ParamField>
+
+### Responses
+
+**200 — login successful**
+
+```json
+{
+  "nombre": "Ana García",
+  "rol": "admin"
+}
+```
+
+<ResponseField name="nombre" type="string" required>
+  The display name of the authenticated user.
+</ResponseField>
+
+<ResponseField name="rol" type="string" required>
+  The user's role. Either `admin` or `vendedor`.
+</ResponseField>
+
+**401 — invalid credentials**
+
+```json
+{
+  "error": "Usuario o contraseña incorrectos"
+}
+```
+
+**400 — missing fields**
+
+```json
+{
+  "error": "Completa todos los campos"
+}
+```
+
+<Warning>
+  The default admin password is `admin123`. Change it immediately after your first login by going to Admin → Users in the app, or by calling `?action=usuarios_save` with the new password.
+</Warning>
+
+## Make authenticated requests
+
+After a successful login, pass the session cookie from `cookies.txt` on every subsequent request:
+
+```bash
+curl -b cookies.txt \
+  "https://yourdomain.com/perfumes/api/index.php?action=me"
+```
+
+Browsers handle this automatically — the `PHPSESSID` cookie is sent with every same-origin request without any extra code on your part.
+
+## Get the current user
+
+`GET ?action=me` returns the identity of the currently authenticated user.
+
+```bash
+curl -b cookies.txt \
+  "https://yourdomain.com/perfumes/api/index.php?action=me"
+```
+
+```json
+{
+  "nombre": "Ana García",
+  "rol": "vendedor",
+  "usuario": "anagarcia"
+}
+```
+
+<ResponseField name="nombre" type="string" required>
+  Display name.
+</ResponseField>
+
+<ResponseField name="rol" type="string" required>
+  Role: `admin` or `vendedor`.
+</ResponseField>
+
+<ResponseField name="usuario" type="string" required>
+  The username used to log in.
+</ResponseField>
+
+## Log out
+
+Send a `POST` request to `?action=logout` to destroy the session server-side. After this call, the session cookie is no longer valid.
+
+```bash
+curl -b cookies.txt -c cookies.txt -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=logout" \
+  -H "Content-Type: application/json"
+```
+
+```json
+{
+  "ok": true
+}
+```
+
+## Authentication errors
+
+**401 — not authenticated**
+
+Any request to a protected route without an active session returns:
+
+```json
+{
+  "error": "No autorizado"
+}
+```
+
+Call `?action=login` to start a new session.
+
+**403 — insufficient permissions**
+
+Some routes require the `admin` role. If the authenticated user has the `vendedor` role, those routes return:
+
+```json
+{
+  "error": "Solo administradores"
+}
+```
+
+<Tip>
+  Check the [API Overview](/api/overview#available-actions) actions table to see which routes require admin access before building your integration.
+</Tip>

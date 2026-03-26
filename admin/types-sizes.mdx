@@ -1,0 +1,94 @@
+---
+title: "Types & Sizes"
+description: "Configure product types and global size options for your catalog."
+---
+
+Types and sizes together define the shape of your product catalog. A **type** is a category for products (e.g., "Envase Single", "Perfume 1.1", "Accesorio"). A **size** is a global option like "30ml" or "50ml" that can be assigned to products whose type requires one.
+
+<Tabs>
+  <Tab title="Types">
+    ## Types
+
+    Navigate to the **Administration** section and scroll to the **Tipos de producto** card.
+
+    Each type has two properties:
+
+    - **Nombre** — the display name for this category
+    - **Lleva tamaño** — when enabled (`1`), every product of this type must have a size assigned; when disabled (`0`), products of this type have no size
+
+    ### Creating a type
+
+    Click **+ Nuevo**, enter a name, choose whether the type requires a size, and click **Guardar**. Type names must be unique.
+
+    ### Editing a type
+
+    Click **Editar** next to the type. You can update the name and the **Lleva tamaño** flag.
+
+    <Note>
+      Changing a type's **Lleva tamaño** flag does not affect existing products. Products already created under that type keep their current size assignment (or lack of one). The new setting only applies to products you create going forward.
+    </Note>
+
+    ### Activating and deactivating types
+
+    Click **Desactivar** to hide a type, or **Activar** to restore it. Inactive types do not appear in the product creation form.
+
+    ### Example types from setup
+
+    The following types ship with the default database setup:
+
+    ```sql
+    INSERT INTO tipos (nombre, lleva_tamano) VALUES
+    ('Envase Single',  1),
+    ('Envase Lujo',    1),
+    ('Envase Sport',   1),
+    ('Perfume 1.1',    0),
+    ('Fragancia',      0),
+    ('Accesorio',      0);
+    ```
+
+    Types with `lleva_tamano = 1` (Envase Single, Envase Lujo, Envase Sport) require a size when creating products. Types with `lleva_tamano = 0` (Perfume 1.1, Fragancia, Accesorio) do not use sizes.
+  </Tab>
+  <Tab title="Sizes">
+    ## Sizes
+
+    Navigate to the **Administration** section and scroll to the **Tamaños globales** card.
+
+    Sizes are shared across all product types. Any type with **Lleva tamaño** enabled draws from this same global list.
+
+    Each size has two properties:
+
+    - **Nombre** — the display label (e.g., `30ml`, `50ml`, `100ml`)
+    - **Orden** — a numeric sort order; lower numbers appear first in dropdowns and lists
+
+    ### Creating a size
+
+    Click **+ Nuevo**, enter a name, set an order value, and click **Guardar**. Size names must be unique.
+
+    ### Editing a size
+
+    Click **Editar** next to the size to update its name or order value.
+
+    ### Activating and deactivating sizes
+
+    Click **Des.** to deactivate a size, or **Act.** to reactivate it. Inactive sizes do not appear in the product creation form.
+
+    ### Example sizes from setup
+
+    The following sizes ship with the default database setup:
+
+    ```sql
+    INSERT INTO tamanos (nombre, orden) VALUES
+    ('30ml', 1), ('50ml', 2), ('100ml', 3);
+    ```
+  </Tab>
+</Tabs>
+
+## How types and sizes work together
+
+When you create a product:
+
+1. You select a type.
+2. If that type has **Lleva tamaño** enabled, a size dropdown appears and you must choose one.
+3. If the type does not require a size, the size dropdown is hidden and no size is stored.
+
+The uniqueness check for products uses the combination of type, name, and size. This means "Single 30ml" and "Single 50ml" are treated as distinct products, while a type without sizes identifies products by type and name alone.

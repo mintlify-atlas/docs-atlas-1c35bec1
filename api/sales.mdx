@@ -1,0 +1,235 @@
+---
+title: "Sales API"
+description: "Create, retrieve, and cancel sales transactions."
+---
+
+## List open sales
+
+```
+GET ?action=ventas_abiertas
+```
+
+Returns all sales that belong to days that have not yet been closed. There is no date limit — all unclosed sales are included regardless of how old they are.
+
+### Response
+
+<ResponseField name="[]" type="object[]">
+  Array of sale objects, each with its line items embedded.
+  <Expandable title="properties" defaultOpen={true}>
+    <ResponseField name="id" type="number">Sale ID.</ResponseField>
+    <ResponseField name="codigo" type="string">Auto-generated sale code (e.g. `"V260320ABCD"`).</ResponseField>
+    <ResponseField name="usuario_id" type="number">ID of the seller who created the sale.</ResponseField>
+    <ResponseField name="vendedor" type="string">Display name of the seller.</ResponseField>
+    <ResponseField name="fecha" type="string">Sale date in `YYYY-MM-DD` format.</ResponseField>
+    <ResponseField name="total" type="number">Sum of all line item totals.</ResponseField>
+    <ResponseField name="nota" type="string">Optional note on the sale, or `null`.</ResponseField>
+    <ResponseField name="cerrada" type="number">`0` for open sales (always `0` on this endpoint).</ResponseField>
+    <ResponseField name="items" type="object[]">
+      Line items for the sale.
+      <Expandable title="item properties">
+        <ResponseField name="id" type="number">Item ID.</ResponseField>
+        <ResponseField name="venta_id" type="number">Parent sale ID.</ResponseField>
+        <ResponseField name="producto_id" type="number">Linked product ID, or `null` for free-text items.</ResponseField>
+        <ResponseField name="descripcion" type="string">Item description.</ResponseField>
+        <ResponseField name="precio" type="number">Unit price.</ResponseField>
+        <ResponseField name="cantidad" type="number">Quantity sold.</ResponseField>
+        <ResponseField name="nota" type="string">Optional item note, or `null`.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=ventas_abiertas" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+---
+
+## List sales for a specific day
+
+```
+GET ?action=ventas_dia
+```
+
+Returns all sales for a given date, ordered by creation time ascending. Useful for daily reports and drill-down views.
+
+### Query parameters
+
+<ParamField query="fecha" type="string">
+  Date in `YYYY-MM-DD` format. Defaults to today.
+</ParamField>
+
+The response shape is identical to `?action=ventas_abiertas`.
+
+<RequestExample>
+
+```bash cURL
+curl "https://yourdomain.com/perfumes/api/index.php?action=ventas_dia&fecha=2026-03-20" \
+  -H "Cookie: PHPSESSID=<your-session-id>"
+```
+
+</RequestExample>
+
+---
+
+## Create a sale
+
+```
+POST ?action=ventas_nueva
+```
+
+Records a new sale with one or more line items. Stock is decremented automatically for each item linked to a product.
+
+### Request body
+
+<ParamField body="items" type="object[]" required>
+  Array of line items. Must contain at least one item.
+  <Expandable title="item properties" defaultOpen={true}>
+    <ParamField body="producto_id" type="number">
+      ID of the product being sold. Set to `null` for free-text line items not linked to the catalog.
+    </ParamField>
+    <ParamField body="descripcion" type="string" required>
+      Item description. Used as the display label on receipts and reports.
+    </ParamField>
+    <ParamField body="precio" type="number" required>
+      Unit price.
+    </ParamField>
+    <ParamField body="cantidad" type="number">
+      Quantity. Defaults to `1`.
+    </ParamField>
+    <ParamField body="nota" type="string">
+      Optional note for this line item.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="nota" type="string">
+  Optional note for the entire sale.
+</ParamField>
+
+<ParamField body="fecha" type="string">
+  Sale date in `YYYY-MM-DD` format. Defaults to today.
+</ParamField>
+
+### Response
+
+<ResponseField name="ok" type="boolean">Always `true` on success.</ResponseField>
+<ResponseField name="codigo" type="string">Auto-generated sale code (e.g. `"V260320ABCD"`).</ResponseField>
+<ResponseField name="total" type="number">Total amount of the sale.</ResponseField>
+
+### Errors
+
+| Condition | HTTP | Message |
+|-----------|------|---------|
+| No items in request | `400` | `La venta no tiene ítems` |
+| Day already closed | `400` | `El día ya está cerrado. ¿Desea reabrirlo para hacer esta venta?` |
+| Insufficient stock | `400` | `Stock insuficiente para: <nombre>. Disponible: <n>, Solicitado: <n>` |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=ventas_nueva" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{
+    "items": [
+      {
+        "producto_id": 5,
+        "descripcion": "Bleu de Chanel 100ml",
+        "precio": 95000,
+        "cantidad": 1
+      },
+      {
+        "producto_id": null,
+        "descripcion": "Envuelto para regalo",
+        "precio": 5000,
+        "cantidad": 1
+      }
+    ],
+    "nota": "Cliente paga en efectivo"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "ok": true,
+  "codigo": "V260320A3F9",
+  "total": 100000
+}
+```
+
+```json Error — insufficient stock
+{
+  "error": "Stock insuficiente para: Bleu de Chanel 100ml. Disponible: 0, Solicitado: 1"
+}
+```
+
+```json Error — day closed
+{
+  "error": "El día ya está cerrado. ¿Desea reabrirlo para hacer esta venta?"
+}
+```
+
+</ResponseExample>
+
+---
+
+## Cancel a sale
+
+```
+POST ?action=ventas_cancelar
+```
+
+Permanently deletes a sale and restores the stock for all linked products.
+
+<Warning>
+  This action is irreversible. The sale record is deleted from the database.
+</Warning>
+
+### Request body
+
+<ParamField body="id" type="number" required>
+  ID of the sale to cancel.
+</ParamField>
+
+### Errors
+
+| Condition | HTTP | Message |
+|-----------|------|---------|
+| Sale not found | `400` | `Venta no encontrada` |
+| Day already closed | `400` | `Este día ya fue cerrado, no se puede cancelar` |
+| Seller cancelling another user's sale | `400` | `Sin permiso para cancelar esta venta` |
+
+<Note>
+  Sellers (`vendedor` role) can only cancel their own sales. Admins can cancel any sale.
+</Note>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST \
+  "https://yourdomain.com/perfumes/api/index.php?action=ventas_cancelar" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: PHPSESSID=<your-session-id>" \
+  -d '{"id": 42}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "ok": true }
+```
+
+</ResponseExample>
